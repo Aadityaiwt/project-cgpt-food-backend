@@ -27,7 +27,7 @@ exports.registerUser = async (req, res) => {
 
     res.json({
       message: "User Registered",
-      token: generateToken(user._id)
+      token: generateToken(user)
     });
 
   } catch (error) {

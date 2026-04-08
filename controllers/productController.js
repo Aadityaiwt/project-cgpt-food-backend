@@ -57,11 +57,24 @@ exports.updateProduct = async (req, res) => {
 
     let imageUrl = "";
 
+    const existingProduct = await Product.findById(id);
+
     // ??? ??? image ??? ?? ?? Cloudinary ?? upload ???
-    if (req.file) {
-      const result = await cloudinary.uploader.upload(req.file.path);
-      imageUrl = result.secure_url;
-    }
+if (req.file) {
+  // OLD IMAGE DELETE (cloudinary)
+  if (existingProduct.image) {
+    const publicId = existingProduct.image.split("/").pop().split(".")[0];
+    await cloudinary.uploader.destroy(publicId);
+  }
+
+  // NEW IMAGE UPLOAD
+  const result = await cloudinary.uploader.upload(req.file.path);
+  imageUrl = result.secure_url;
+
+  // ?? ADD THIS LINE (VERY IMPORTANT)
+  const fs = require("fs");
+  fs.unlinkSync(req.file.path);
+}
 
     // update object prepare ???
     const updatedData = {
